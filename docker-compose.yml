@@ -18,7 +18,7 @@ services:
       retries: 10
 
   minio:
-    image: cgr.dev/chainguard/minio:latest
+    image: pgsty/silo:RELEASE.2026-12-16T00-00-00Z
     command: ["server", "/data", "--console-address", ":9001"]
     env_file:
       - .env
@@ -30,9 +30,11 @@ services:
       - "${MINIO_CONSOLE_PORT:-9001}:9001"
     volumes:
       - miniodata:/data
-    # Chainguard image is minimal (no curl); readiness is start-based.
     healthcheck:
-      disable: true
+      test: ["CMD", "silo", "healthcheck", "ready"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
 
   api:
     build:
@@ -57,7 +59,7 @@ services:
       db:
         condition: service_healthy
       minio:
-        condition: service_started
+        condition: service_healthy
 
   web:
     build:
